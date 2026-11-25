@@ -226,6 +226,12 @@ En cas d'ambiguïté ou de point non couvert, pose la question au lieu d'invente
 - Compte et connexion Google (18 novembre 2026) : rien pour l'instant. Le développeur se réserve de l'ajouter s'il
   commercialise l'app sur le Play Store et l'App Store (ce serait un écart avec le cahier : permission internet,
   et backend selon l'option choisie).
+- Piste future, coach et adhérent (25 novembre 2026, rien de prévu) : un adhérent se lie à son coach par un code ou
+  un QR code, le coach voit ses séances et sa progression, puis un agenda dans un second temps. Demanderait un
+  backend, des comptes et la permission internet (écart avec le cahier), un côté coach plutôt en app web, et le
+  RGPD : poids, mensurations et photos peuvent être des données de santé (consentement explicite, partage choisi par
+  l'adhérent, photos jamais par défaut, lien révocable). Première brique possible sans serveur : rapport de
+  progression partageable (PDF ou image) et templates envoyés en fichier par le coach.
 
 ## Méthode de travail (section 7)
 
