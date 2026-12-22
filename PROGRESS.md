@@ -1,5 +1,17 @@
 # Avancement
 
+## Audit de performance du 22 décembre 2026 : corrigé, à tester sur le téléphone
+
+Mesures sur l'émulateur, base gonflée à 464 séances et 7 900 séries. Trois corrections :
+- Point « EN DIRECT » : son fondu redessinait l'écran 60 fois par seconde pendant toute la séance (environ la moitié
+  d'un cœur, 2 % sans animation). Il clignote maintenant allumé puis atténué (`OnAirDot`), et l'enseigne éteinte de
+  l'accueil n'anime plus rien.
+- Accueil : le jour était fixé à la création de l'écran, la carte « Nutrition du jour » pouvait rester sur la veille.
+  Tout l'accueil suit maintenant le changement de jour (`currentDay`, testé).
+- Recherche d'exercices : tri et filtre hors du fil qui dessine l'écran.
+
+Laissé de côté, sans gêne constatée : historique chargé en entier, taille de l'APK (45 Mo, dont 20 d'images).
+
 ## Retours du 18 novembre 2026 : testés sur le téléphone, version 1.1.1 publiée
 
 Installés sur le S25+ et validés par le développeur le 18 novembre 2026. Release `v1.1.1` (`versionCode` 3) avec
@@ -740,8 +752,9 @@ Reportés en phase 10 (Réglages, cahier § 4.11) : unités lb et in, masquage d
   la mise à jour suivante (c'est une image).
 - Widget : l'émulateur ne permet pas de le poser autrement qu'à la main (appui long sur l'écran d'accueil, Widgets,
   recherche « LiftApp », glisser l'aperçu). `connectedDebugAndroidTest` le retire en désinstallant l'app.
-- Anneau et streak sont recalculés quand les données changent : si l'app reste ouverte au passage du dimanche au
-  lundi, la nouvelle semaine n'apparaît qu'à la prochaine séance ou à la réouverture de l'onglet.
+- Onglet Progrès : si l'app reste ouverte dessus au passage du dimanche au lundi, la nouvelle semaine n'apparaît
+  qu'à la prochaine séance ou à la réouverture de l'onglet. L'accueil, lui, suit le changement de jour depuis le
+  22 décembre 2026.
 - Lint signale des versions plus récentes (Gradle 9.8.2, DataStore 1.3.0, Kotlin 2.4.21, kotlinx.serialization
   1.12.0, kotlinx-coroutines-test 1.11.0). Mises à jour à décider à part ; coroutines-test doit rester alignée sur
   1.10.2 (voir plus bas).
