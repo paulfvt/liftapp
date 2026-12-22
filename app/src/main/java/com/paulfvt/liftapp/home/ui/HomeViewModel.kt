@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.paulfvt.liftapp.core.domain.currentDay
 import com.paulfvt.liftapp.home.data.Dashboard
 import com.paulfvt.liftapp.home.data.DashboardRepository
 import com.paulfvt.liftapp.nutrition.data.NutritionRepository
@@ -18,12 +19,14 @@ import com.paulfvt.liftapp.workout.data.WorkoutRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,26 +46,29 @@ data class NutritionToday(val total: Nutrients, val goal: NutritionTarget?)
 // Accueil : la semaine, la prochaine séance, la nutrition du jour, le dernier record et le souvenir.
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    dashboard: DashboardRepository,
+    private val dashboard: DashboardRepository,
     private val workouts: WorkoutRepository,
-    nutrition: NutritionRepository,
+    private val nutrition: NutritionRepository,
     private val templates: TemplateRepository,
     clock: Clock
 ) : ViewModel() {
-    private val today = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
-
-    private val nutritionToday = combine(nutrition.observeDay(today), nutrition.observeGoals()) { entries, goals ->
-        val goal = goalOn(today, goals)?.target
-        if (entries.isEmpty() && goal == null) null else NutritionToday(entries.map { it.nutrients }.total(), goal)
-    }
-
-    val uiState: StateFlow<HomeUiState> = combine(
-        dashboard.observe(),
-        workouts.observeInProgress().map { it?.name }.distinctUntilChanged(),
-        nutritionToday
-    ) { board, liveName, nutritionCard ->
-        HomeUiState(isLoading = false, dashboard = board, liveWorkoutName = liveName, nutrition = nutritionCard)
+    // Tout l'accueil est relu quand le jour change : date, semaine et nutrition passent ensemble au nouveau jour.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<HomeUiState> = currentDay(clock).flatMapLatest { today ->
+        combine(
+            dashboard.observe(),
+            workouts.observeInProgress().map { it?.name }.distinctUntilChanged(),
+            nutritionOn(today)
+        ) { board, liveName, nutritionCard ->
+            HomeUiState(isLoading = false, dashboard = board, liveWorkoutName = liveName, nutrition = nutritionCard)
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
+
+    private fun nutritionOn(day: LocalDate): Flow<NutritionToday?> =
+        combine(nutrition.observeDay(day), nutrition.observeGoals()) { entries, goals ->
+            val goal = goalOn(day, goals)?.target
+            if (entries.isEmpty() && goal == null) null else NutritionToday(entries.map { it.nutrients }.total(), goal)
+        }
 
     // Aperçu du template ouvert d'un appui sur la carte de la prochaine séance (même volet que l'onglet Séances).
     var preview by mutableStateOf<TemplatePreview?>(null)
