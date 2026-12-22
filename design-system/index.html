@@ -611,7 +611,7 @@ const SPECS={
   props:[{n:'value',t:'String'},{n:'onValueChange',t:'(String) -> Unit'},{n:'label',t:'String'},{n:'variant',t:'Filled|Outlined',def:'Filled'},{n:'supportingText',t:'String?',def:'null'},{n:'isError',t:'Boolean',def:'false'},{n:'suffix',t:'String?',def:'null'},{n:'leadingIcon',t:'Painter?',def:'null'},{n:'enabled',t:'Boolean',def:'true'}],
   tokens:[['fond filled','surface-container-highest'],['ligne / contour','on-surface-variant / outline'],['focus','primary'],['erreur','error'],['label','on-surface-variant']],
   metrics:[['hauteur','56 dp'],['rayon','r-xs (haut seulement en filled)'],['focus','2 dp'],['padding','h 16 dp']]},
- onair:{name:'Badge EN DIRECT',file:'core/designsystem/component/OnAirBadge.kt',desc:'Signature de l\'app : enseigne allumée (rouge signal + lueur néon + point qui pulse) quand une séance est en cours ; éteinte (contour) sinon. Bandeau permanent, notification, widget.',
+ onair:{name:'Badge EN DIRECT',file:'core/designsystem/component/OnAirBadge.kt',desc:'Signature de l\'app : enseigne allumée (rouge signal + lueur néon + point qui clignote) quand une séance est en cours ; éteinte (contour) sinon. Bandeau permanent, notification, widget.',
   props:[{n:'live',t:'Boolean',def:'true'},{n:'text',t:'String',def:'"En direct"'}],
   tokens:[['fond','primary-container'],['texte','on-primary-container'],['lueur','glow-signal'],['éteint','outline-variant']],
   metrics:[['hauteur','28 dp'],['rayon','r-xs 4 dp'],['texte','Barlow Condensed 700 14 sp, caps, +0.14em'],['point','8 dp, pulsation 1,6 s']]},
