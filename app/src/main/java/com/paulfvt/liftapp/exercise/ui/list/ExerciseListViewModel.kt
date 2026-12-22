@@ -15,10 +15,12 @@ import com.paulfvt.liftapp.exercise.domain.matches
 import com.paulfvt.liftapp.exercise.domain.normalizeForSearch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -72,11 +74,14 @@ class ExerciseListViewModel @Inject constructor(repository: ExerciseRepository) 
                 }.map { it.exercise },
                 filters = currentFilters
             )
-        }.stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            ExerciseListUiState()
-        )
+        }
+            // Tri, simplification des noms et filtre des 753 exercices hors du fil qui dessine l'écran.
+            .flowOn(Dispatchers.Default)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                ExerciseListUiState()
+            )
 
     fun onSearchTextChange(text: String) {
         searchText = text
